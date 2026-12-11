@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121314">
+  <meta name="description" content="在本机压缩大视频、转换音视频格式，按指定文件大小压缩图片，支持离线批量处理。">
+  <title>Frameforge · 媒体转码工作台</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <link id="phone-style" rel="stylesheet" href="./mobile.css" media="(max-width: 760px), (pointer: coarse) and (max-width: 1000px) and (max-height: 520px)">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="top-inner">
+    <a class="brand" href="./" aria-label="Frameforge 首页"><img src="./assets/mark.svg" alt="" width="34" height="34"><span>Frameforge</span></a>
+    <span class="header-divider"></span><span class="workspace-nav"><i data-icon="layout"></i>工作台</span>
+    <div class="top-actions"><button class="plain" id="guide" aria-label="使用指南"><i data-icon="book"></i><span>使用指南</span></button><button class="secondary install" id="install"><i data-icon="install"></i><span>安装应用</span></button></div>
+  </div></header>
+  <main>
+    <div class="intro"><div><h1>媒体转码工作台</h1><p>转换视频、音频和图片，原始文件始终留在你的设备上。</p></div>
+      <div class="local-status"><span class="status-dot"></span>本地处理</div>
+    </div>
+    <div class="media-switch" role="group" aria-label="处理类型">
+      <button data-kind="video" aria-pressed="true"><i data-icon="film"></i>视频</button>
+      <button data-kind="audio" aria-pressed="false"><i data-icon="audio"></i>音频</button>
+      <button data-kind="image" aria-pressed="false"><i data-icon="image"></i>图片</button>
+    </div>
+    <div class="workspace">
+      <section class="panel media"><div class="panel-heading"><h2><i data-icon="film"></i>输入媒体</h2></div>
+        <div id="drop" class="drop">
+          <span aria-hidden="true" class="corner c1"></span><span aria-hidden="true" class="corner c2"></span><span aria-hidden="true" class="corner c3"></span><span aria-hidden="true" class="corner c4"></span>
+          <img src="./assets/film.webp" class="film-art" width="258" height="128" alt="">
+          <div aria-hidden="true" class="media-symbol" hidden></div>
+          <h3>将视频拖到这里</h3><p id="input-hint">支持 MP4、MOV、MKV、WebM 等格式</p>
+          <button class="primary pick" id="pick"><i data-icon="plus"></i>选择视频文件</button>
+          <input type="file" multiple id="files" accept="video/*,.mkv,.mov,.avi,.m4v,.webm,.ts,.mts,.m2ts,.flv,.ogv,.wmv,.mpg,.mpeg,.mxf">
+        </div>
+        <div class="media-footer"><span><i data-icon="shield"></i>文件仅在本机读取</span><span><i data-icon="layers"></i>支持批量添加</span></div>
+      </section>
+      <section class="panel settings"><div class="panel-heading"><h2><i data-icon="sliders"></i>输出设置</h2></div>
+        <div class="settings-body"><div id="settings-fields">
+          <fieldset id="mode-set"><legend>处理模式</legend>
+            <label class="mode"><input type="radio" name="mode" value="copy" checked><span class="mode-icon"><i data-icon="layers"></i></span><span class="mode-copy"><strong>无损换封装</strong><small>复制原始音视频流，速度快</small></span><span class="radio"></span></label>
+            <label class="mode"><input type="radio" name="mode" value="ffv1"><span class="mode-icon"><i data-icon="chip"></i></span><span class="mode-copy"><strong>无损重编码</strong><small>使用 FFV1 编码，适合归档</small></span><span class="radio"></span></label>
+          </fieldset>
+          <label class="field-label" for="format">输出容器</label>
+          <div class="select-wrap"><i data-icon="container"></i><select id="format"><option value="mp4">MP4 (.mp4)</option><option value="mkv">Matroska (.mkv)</option><option value="mov">QuickTime (.mov)</option><option value="webm">WebM (.webm)</option></select><i data-icon="chevron"></i></div>
+          <div id="track-options"><label class="field-label" for="track-policy">轨道策略</label>
+            <div class="select-wrap"><i data-icon="layers"></i><select id="track-policy">
+              <option value="auto">自动 · 跳过 Apple mebx 元数据</option>
+              <option value="all">严格保留全部轨道</option>
+              <option value="av">仅保留音视频</option>
+            </select><i data-icon="chevron"></i></div>
+          </div>
+          <div id="compression-options" hidden><label class="field-label" for="compression-level">压缩档位</label>
+            <div class="select-wrap"><i data-icon="sliders"></i><select id="compression-level" aria-describedby="compression-help">
+              <option value="small">最小体积 · 最高 480p</option>
+              <option value="balanced">均衡 · 最高 720p</option>
+              <option value="clear">较清晰 · 最高 1080p</option>
+            </select><i data-icon="chevron"></i></div>
+            <p id="compression-help">导出主画面和主音轨。请保持页面打开，并为压缩结果预留磁盘空间。</p>
+          </div>
+          <div id="image-options" hidden><label class="field-label" for="limit-mb">每张图片小于</label>
+            <div class="limit-input"><input type="number" id="limit-mb" value="2" step="any" inputmode="decimal" min="0.000002" aria-describedby="limit-help"><span>MB</span></div>
+            <p id="limit-help">支持小数，1 MB = 1,000,000 字节。</p>
+            <label class="resize-option"><input type="checkbox" id="resize" checked>必要时等比缩小尺寸</label>
+          </div>
+          </div>
+          <div class="run-wrap" id="run-actions"><button id="run" class="primary run" disabled><i data-icon="play"></i><span>开始转码</span></button><button class="secondary cancel" id="cancel" hidden>取消当前任务</button></div>
+        </div>
+      </section>
+    </div>
+    <section class="panel queue" id="queue"><div class="panel-heading"><h2 id="queue-title" tabindex="-1"><i data-icon="list"></i>任务队列 <span id="count" class="count">0</span></h2><button id="clear" class="plain" disabled><i data-icon="trash"></i>清空队列</button></div>
+      <div id="jobs"><div class="empty"><span class="empty-icon"><i data-icon="tray"></i></span><div><strong>队列为空</strong><p>添加文件后，可在这里查看进度和下载结果。</p></div></div></div>
+    </section>
+    <footer><span><i data-icon="terminal"></i><span id="engine-label">FFmpeg.wasm</span></span><span id="offline"><i data-icon="drive"></i><span>正在检查离线状态</span></span></footer>
+  </main>
+  <div class="mobile-dock phone-only" role="group" aria-label="转码操作">
+    <button id="edit-settings" aria-haspopup="dialog" aria-controls="settings-sheet" aria-expanded="false"><i data-icon="sliders"></i><span>输出设置<small id="settings-summary"></small></span></button>
+    <div id="dock-actions"><a id="dock-download" class="primary" hidden><i data-icon="install"></i>下载结果</a><button id="dock-queue" class="secondary" hidden>查看任务</button></div>
+  </div>
+  <dialog id="settings-sheet" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title"><i data-icon="sliders"></i>输出设置</h2><button id="sheet-done" class="secondary">完成</button></div>
+    <div id="sheet-fields"></div>
+  </dialog>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" class="icon-button" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialog-body"></div></dialog>
+</body></html>

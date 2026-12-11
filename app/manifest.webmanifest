@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Frameforge 媒体转码工作台",
+  "short_name": "Frameforge",
+  "description": "本地视频与音频转码、图片格式转换及按大小压缩",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121314",
+  "theme_color": "#121314",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
